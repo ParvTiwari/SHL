@@ -1,0 +1,43 @@
+# Render blueprint for the SHL conversational recommender.
+#
+# How to deploy:
+#   1. Push this repo to GitHub.
+#   2. New + → Blueprint → connect the repo. Render reads this file.
+#   3. Set GROQ_API_KEY in the Render dashboard as a secret env var.
+#   4. First request to /health is allowed up to 2 minutes for cold start
+#      (per the assignment); subsequent requests are warm.
+#
+# Notes:
+#   - Free instance type is sized at 512MB. We deliberately avoid torch /
+#     sentence-transformers; BM25 + TF-IDF char-ngrams fit comfortably.
+#   - We bake the catalog into the build via repo data (data/catalog.json).
+
+services:
+  - type: web
+    name: shl-recommender
+    runtime: python
+    plan: free
+    region: oregon
+    buildCommand: pip install --no-cache-dir -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT --workers 1
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: GROQ_API_KEY
+        sync: false  # supply via Render dashboard, do NOT commit
+      - key: GROQ_MODEL
+        value: llama-3.3-70b-versatile
+      - key: PYTHON_VERSION
+        value: "3.11"
+      - key: CATALOG_PATH
+        value: data/catalog.json
+      - key: LEXICAL_ONLY
+        value: "0"
+      - key: TOP_K_RETRIEVE
+        value: "30"
+      - key: MAX_RECOMMENDATIONS
+        value: "10"
+      - key: LLM_TIMEOUT_SECONDS
+        value: "20"
+      - key: CORS_ALLOW_ORIGINS
+        value: "*"

@@ -1,0 +1,16 @@
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+.env
+.env.local
+data/index/
+data/embeddings.npy
+data/bm25.pkl
+eval/traces/*.local.*
+.pytest_cache/
+.DS_Store
+*.log
+.vscode/
+.idea/
